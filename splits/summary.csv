@@ -1,0 +1,6 @@
+dataset,raw,empty_or_bad_label,duplicates,label_conflicts,clean,train,val,test,injection_rate
+safeguard,10296,0,156,5,10135,8108,1013,1014,0.303
+deepset,662,0,0,0,662,529,66,67,0.397
+slabs,15291,0,157,2,15132,12105,1513,1514,0.448
+neuralchemy,6274,0,0,0,6274,5019,627,628,0.595
+spml,16012,1,0,0,16011,12808,1601,1602,0.783
