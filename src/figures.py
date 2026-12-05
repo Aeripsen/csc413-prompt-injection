@@ -2,7 +2,8 @@
 
 Run from the repo root:   python src/figures.py       (needs matplotlib, numpy; no scikit-learn)
 Output: results/figures/*.pdf and *.png
-  fig_baseline    (a) F1 with 95% bootstrap intervals and FPR per test set, both baselines
+  fig_baseline    (a) F1 and FPR per test set, both baselines (95% bootstrap intervals) and DeBERTa (mean over seeds,
+                  with the lowest and highest seed as the interval; drawn only when results/deberta.csv exists)
   fig_overlap     (b) overlap control: training without the near-duplicate rows against random removal
 Both are drawn to fit a 5.5 inch wide NeurIPS text block and read in black and white.
 """
@@ -36,26 +37,39 @@ def save(fig, name):
 
 def baseline_figure():
     rows = {(r["model"], r["test_set"]): r for r in read("results/baseline.csv")}
+    models = dict(MODELS)
+    seeds = read("results/deberta.csv") if os.path.exists("results/deberta.csv") else []
+    if seeds:
+        models["deberta"] = ("DeBERTa", "^", "0.6")
+        mean = {r["test_set"]: r for r in read("results/deberta_mean.csv")}
+        for s_ in SETS:
+            per_seed = [r for r in seeds if r["test_set"] == s_]
+            rows[("deberta", s_)] = {"f1": mean[s_]["f1"], "fpr": mean[s_]["fpr"],
+                                     "f1_lo": min(float(r["f1"]) for r in per_seed),
+                                     "f1_hi": max(float(r["f1"]) for r in per_seed)}
     fig, (ax_f1, ax_fpr) = plt.subplots(1, 2, figsize=(5.5, 2.3), gridspec_kw={"wspace": 0.28})
     x = np.arange(len(SETS))
-    for k, (model, (label, marker, face)) in enumerate(MODELS.items()):
-        dx = (k - 0.5) * 0.24
+    n = len(models)
+    for k, (model, (label, marker, face)) in enumerate(models.items()):
+        dx = (k - (n - 1) / 2) * 0.24
         f1 = np.array([float(rows[(model, s)]["f1"]) for s in SETS])
         lo = np.array([float(rows[(model, s)]["f1_lo"]) for s in SETS])
         hi = np.array([float(rows[(model, s)]["f1_hi"]) for s in SETS])
         ax_f1.errorbar(x + dx, f1, yerr=[f1 - lo, hi - f1], fmt=marker, mfc=face, mec="black", color="black", ms=4.5,
-                       lw=0.8, capsize=2, label="TF-IDF " + label)
+                       lw=0.8, capsize=2, label=label if model == "deberta" else "TF-IDF " + label)
         ax_fpr.plot(x + dx, [float(rows[(model, s)]["fpr"]) for s in SETS], marker, mfc=face, mec="black", ms=4.5, ls="none")
-    p = np.array([float(rows[("tfidf_word", s)]["injection_rate"]) for s in SETS])    # same test rows for both models
+    p = np.array([float(rows[("tfidf_word", s)]["injection_rate"]) for s in SETS])    # same test rows for every model
     ax_f1.plot(x, 2 * p / (1 + p), "_", color="black", ms=16, mew=1.2, label="flag everything")
-    ax_f1.set_ylim(0, 1.05)
-    ax_f1.legend(frameon=False, loc="upper right", fontsize=6.5, handletextpad=0.3, borderaxespad=0.1)
+    ax_f1.set_ylim(0, 1.3)
+    ax_f1.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax_f1.legend(frameon=False, loc="upper center", ncol=2, fontsize=6.5, handletextpad=0.3, columnspacing=0.8,
+                 borderaxespad=0.1)
     ax_fpr.set_ylim(-0.002, None)
     for ax in (ax_f1, ax_fpr):
         ax.set_xticks(x)
         ax.set_xticklabels([LABELS[s] for s in SETS], rotation=25, ha="right", rotation_mode="anchor")
         ax.set_xlim(-0.6, len(SETS) - 0.4)
-    ax_f1.set_title("F1, with 95% bootstrap interval", loc="left", fontsize=7.5)
+    ax_f1.set_title("F1, with interval", loc="left", fontsize=7.5)
     ax_fpr.set_title("False positive rate", loc="left", fontsize=7.5)
     save(fig, "fig_baseline")
 

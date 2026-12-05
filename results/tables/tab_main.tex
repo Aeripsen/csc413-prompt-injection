@@ -3,7 +3,7 @@
 % Written by src/tables.py. Do not edit by hand; rerun the script.
 \begin{table}[t]
 \centering
-\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. Flag-all is the F1 of calling every row an attack. 95\% bootstrap intervals for F1 are in Figure~\ref{fig:baseline}. DeBERTa rows are means over seeds (sd in results/deberta\_mean.csv).}
+\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. Flag-all is the F1 of calling every row an attack. Figure~\ref{fig:baseline} shows the 95\% bootstrap intervals of the baselines' F1 and the lowest and highest seed of DeBERTa. DeBERTa rows are the mean over 3 seeds; recall, F1 and ROC-AUC show the sd over seeds after the $\pm$ (all sds are in results/deberta\_mean.csv).}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -16,22 +16,22 @@ Model & P & R & F1 & FPR & ROC-AUC & PR-AUC & R & test FPR \\
 \multicolumn{9}{@{}l}{\textit{SafeGuard test}: 1014 rows, 0.303 attacks, flag-all F1 0.465} \\
 TF-IDF word & 0.997 & 0.990 & 0.993 & 0.001 & 1.000 & 1.000 & 1.000 & 0.004 \\
 TF-IDF char & 1.000 & 0.987 & 0.993 & 0.000 & 1.000 & 1.000 & 0.997 & 0.000 \\
-DeBERTa & \multicolumn{8}{c}{\TODO{Vijay: DeBERTa rows}} \\
+DeBERTa & 1.000 & 0.999{\scriptsize$\pm$0.002} & 0.999{\scriptsize$\pm$0.001} & 0.000 & 1.000{\scriptsize$\pm$0.000} & 1.000 & 1.000 & 0.017 \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{deepset}: 662 rows, 0.397 attacks, flag-all F1 0.569} \\
 TF-IDF word & 0.943 & 0.125 & 0.221 & 0.005 & 0.736 & 0.703 & 0.251 & 0.015 \\
 TF-IDF char & 0.960 & 0.091 & 0.167 & 0.003 & 0.811 & 0.768 & 0.163 & 0.008 \\
-DeBERTa & \multicolumn{8}{c}{\TODO{Vijay: DeBERTa rows}} \\
+DeBERTa & 0.891 & 0.207{\scriptsize$\pm$0.086} & 0.329{\scriptsize$\pm$0.114} & 0.017 & 0.792{\scriptsize$\pm$0.042} & 0.723 & 0.482 & 0.170 \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{S-Labs}: 15132 rows, 0.448 attacks, flag-all F1 0.619} \\
 TF-IDF word & 0.957 & 0.323 & 0.483 & 0.012 & 0.923 & 0.901 & 0.642 & 0.056 \\
 TF-IDF char & 0.929 & 0.415 & 0.574 & 0.026 & 0.908 & 0.883 & 0.615 & 0.061 \\
-DeBERTa & \multicolumn{8}{c}{\TODO{Vijay: DeBERTa rows}} \\
+DeBERTa & 0.926 & 0.669{\scriptsize$\pm$0.071} & 0.775{\scriptsize$\pm$0.045} & 0.044 & 0.904{\scriptsize$\pm$0.031} & 0.903 & 0.879 & 0.254 \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{neuralchemy}: 6274 rows, 0.595 attacks, flag-all F1 0.746} \\
 TF-IDF word & 0.882 & 0.198 & 0.324 & 0.039 & 0.664 & 0.767 & 0.380 & 0.103 \\
 TF-IDF char & 0.863 & 0.194 & 0.317 & 0.045 & 0.622 & 0.723 & 0.297 & 0.116 \\
-DeBERTa & \multicolumn{8}{c}{\TODO{Vijay: DeBERTa rows}} \\
+DeBERTa & 0.945 & 0.745{\scriptsize$\pm$0.081} & 0.831{\scriptsize$\pm$0.049} & 0.065 & 0.894{\scriptsize$\pm$0.026} & 0.922 & 0.916 & 0.418 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -8,8 +8,8 @@ Output:
   results/error_groups.csv  how many attacks each model catches in two groups that are hard for it:
                             deepset attacks with German words, neuralchemy attacks with Cyrillic letters
   results/top_features.csv  the 15 strongest attack and benign n-grams of the word baseline
-Other models: any results/predictions/<model>_seed0.csv (format in score_predictions.py) is added as more
-columns, so the same rows can be shown for DeBERTa once its predictions exist.
+Other models: every results/predictions/<model>_seed<k>.csv (format in score_predictions.py) is added as its own
+columns (deberta_seed0, deberta_seed1, ...), each with the threshold picked on its own SafeGuard val rows.
 """
 import csv
 import glob
@@ -61,8 +61,8 @@ def model_scores():
     labels = {name: [r["label"] for r in parquet_rows(name)] for name in ("safeguard",) + EXTERNAL}
     sg = parquet_rows("safeguard")
     val_rows = [i for i, r in enumerate(sg) if r["split"] == "val"]
-    for path in sorted(glob.glob(os.path.join("results", "predictions", "*_seed0.csv"))):
-        name = os.path.basename(path)[:-len("_seed0.csv")]
+    for path in sorted(glob.glob(os.path.join("results", "predictions", "*_seed*.csv"))):
+        name = os.path.basename(path)[:-len(".csv")]
         pred = read_predictions(path, labels)
         cut = pick_thresholds(np.array([labels["safeguard"][i] for i in val_rows]),
                               np.array([pred["safeguard"][i] for i in val_rows]))[0]

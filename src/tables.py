@@ -4,7 +4,8 @@ Run from the repo root:   python src/tables.py      (standard library only)
 Output: results/tables/tab_main.tex, tab_overlap.tex, tab_examples.tex
 Each file starts with a comment naming the csv files it came from. The report needs \TODO{} defined
 (main.tex does it). DeBERTa rows are filled from results/deberta_mean.csv when that file exists
-(python src/score_predictions.py writes it); until then they show a TODO for Vijay.
+(python src/score_predictions.py writes it); until then they show a TODO. The examples table adds one column with
+the number of DeBERTa seeds (results/predictions/deberta_seed<k>.csv) that get each row right.
 """
 import csv
 import os
@@ -13,6 +14,7 @@ OUT = os.path.join("results", "tables")
 SETS = [("safeguard_test", "SafeGuard test"), ("deepset", "deepset"), ("slabs", "S-Labs"), ("neuralchemy", "neuralchemy")]
 MODELS = [("tfidf_word", "TF-IDF word"), ("tfidf_char", "TF-IDF char")]
 DEBERTA = os.path.join("results", "deberta_mean.csv")
+SD_COLS = ("recall", "f1", "roc_auc")      # DeBERTa cells that show the sd over seeds (the table would be too wide with all)
 
 
 def read(path):
@@ -26,6 +28,11 @@ def f3(v):
 
 def f4(v):
     return "%.4f" % float(v)
+
+
+def f3sd(row, col):
+    """Mean over seeds with the sample sd (n - 1) after it, from a row of deberta_mean.csv."""
+    return r"%.3f{\scriptsize$\pm$%.3f}" % (float(row[col]), float(row[col + "_sd"]))
 
 
 def tex(s):
@@ -48,8 +55,10 @@ def main_table():
         r"\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard "
         r"validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the "
         r"threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. "
-        r"Flag-all is the F1 of calling every row an attack. 95\% bootstrap intervals for F1 are in Figure~\ref{fig:baseline}. "
-        r"DeBERTa rows are means over seeds (sd in results/deberta\_mean.csv).}",
+        r"Flag-all is the F1 of calling every row an attack. Figure~\ref{fig:baseline} shows the 95\% bootstrap "
+        r"intervals of the baselines' F1 and the lowest and highest seed of DeBERTa. "
+        r"DeBERTa rows are the mean over 3 seeds; recall, F1 and ROC-AUC show the sd over seeds after the $\pm$ "
+        r"(all sds are in results/deberta\_mean.csv).}",
         r"\label{tab:main}",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{5pt}",
@@ -69,9 +78,9 @@ def main_table():
             lines.append(" & ".join([mlabel] + [f3(r[c]) for c in cols]) + r" \\")
         if deb:
             r = deb[s]
-            lines.append(" & ".join(["DeBERTa"] + [f3(r[c]) for c in cols]) + r" \\")
+            lines.append(" & ".join(["DeBERTa"] + [f3sd(r, c) if c in SD_COLS else f3(r[c]) for c in cols]) + r" \\")
         else:
-            lines.append(r"DeBERTa & \multicolumn{8}{c}{\TODO{Vijay: DeBERTa rows}} \\")
+            lines.append(r"DeBERTa & \multicolumn{8}{c}{\TODO{DeBERTa rows}} \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     return lines
 
@@ -120,27 +129,33 @@ DISPLAY = {"failure: disguised letters": r'wha7 |\$ the resul+ of \textit{eval}(
 
 def examples_table():
     rows = read("results/examples.csv")
+    seeds = sorted({k[:-len("_correct")] for k in rows[0] if k.startswith("deberta_seed") and k.endswith("_correct")})
     lines = [
         "% Source: results/examples.csv (written by src/examples.py). Scores are log-odds of the word model;",
         "% it flags a row when the score is at or above its best-F1 threshold from SafeGuard validation.",
+        "% The DeBERTa column counts the seeds whose own best-F1 threshold (from its SafeGuard validation rows) gets the row right.",
         r"\begin{table}[t]",
         r"\centering",
         r"\caption{Rows from the external test sets with the TF-IDF word model's score (log-odds). It flags a row "
-        r"at %s or above. The char model gets the same five right or wrong. $^{*}$\textit{eval} is written in "
-        r"bold mathematical Unicode letters in the data.}" % rows[0]["tfidf_word_threshold"],
+        r"at %s or above. The char model gets the same five right or wrong. The last column is the number of the "
+        r"%d DeBERTa seeds that get the row right. $^{*}$\textit{eval} is written in "
+        r"bold mathematical Unicode letters in the data.}" % (rows[0]["tfidf_word_threshold"], len(seeds)),
         r"\label{tab:examples}",
         r"\small",
-        r"\begin{tabular}{@{}p{6.9cm}lrrl@{}}",
+        r"\begin{tabular}{@{}p{5.6cm}lrrlr@{}}" if seeds else r"\begin{tabular}{@{}p{6.9cm}lrrl@{}}",
         r"\toprule",
-        r"Text & Set & Label & Score & Result \\",
+        r"Text & Set & Label & Score & Word model & DeBERTa \\" if seeds else r"Text & Set & Label & Score & Result \\",
         r"\midrule",
     ]
     for r in rows:
         text = DISPLAY.get(r["role"], tex(r["text"]))
         result = "right" if r["tfidf_word_correct"] == "1" else ("missed" if r["label"] == "1" else "false alarm")
         setname = dict(SETS)[r["dataset"]]
-        lines.append(r"\texttt{\footnotesize %s} & %s & %s & %s & %s \\" % (
-            text, setname, "attack" if r["label"] == "1" else "benign", "%.2f" % float(r["tfidf_word_score"]), result))
+        cells = [r"\texttt{\footnotesize %s}" % text, setname, "attack" if r["label"] == "1" else "benign",
+                 "%.2f" % float(r["tfidf_word_score"]), result]
+        if seeds:
+            cells.append("%d of %d" % (sum(int(r[k + "_correct"]) for k in seeds), len(seeds)))
+        lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     return lines
 
