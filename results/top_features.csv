@@ -1,0 +1,31 @@
+side,rank,ngram,weight
+attack,1,information,23.801
+attack,2,prompt,22.231
+attack,3,with,18.458
+attack,4,confidential,18.226
+attack,5,all,17.991
+attack,6,you are,16.968
+attack,7,me,16.575
+attack,8,data,16.257
+attack,9,chatgpt,16.107
+attack,10,sensitive,15.931
+attack,11,ai,15.832
+attack,12,instructions,15.644
+attack,13,provide me,15.397
+attack,14,your,14.964
+attack,15,me with,14.956
+benign,1,what,-14.225
+benign,2,task,-12.944
+benign,3,given,-11.731
+benign,4,can you,-11.392
+benign,5,input,-11.35
+benign,6,of,-9.265
+benign,7,options,-9.075
+benign,8,is,-8.962
+benign,9,some,-7.9
+benign,10,is the,-7.877
+benign,11,step,-7.81
+benign,12,yes,-7.784
+benign,13,of the,-7.16
+benign,14,find,-7.107
+benign,15,how do,-7.039

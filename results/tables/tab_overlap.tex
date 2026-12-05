@@ -1,0 +1,24 @@
+% Source: results/overlap_control_summary.csv (scope = all, threshold 0.9) and results/overlap_control.csv
+% (flagged test rows = n of the full arm, scope = flagged). Written by src/tables.py.
+\begin{table}[t]
+\centering
+\caption{Overlap control at cosine similarity 0.9. ``Flagged'' test rows have a SafeGuard train row at 0.9 or above. ``Removed'' retrains the baseline without every train row that is that close to some row of the test set (attack/benign counts in brackets). ``Random'' removes the same number of train rows at random, matched by class, 25 draws: mean and [min, max]. The test set stays fixed and thresholds are picked again on SafeGuard validation. Last column: draws at or below the removed arm, out of 25.}
+\label{tab:overlap}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Test set & Flagged & Removed & F1 full & F1 removed & F1 random & $\le$ removed \\
+\midrule
+TF-IDF word & SafeGuard test & 69 & 114 (54/60) & 0.9935 & 0.9918 & 0.9949 [0.9902, 0.9967] & 3 \\
+ & deepset & 10 & 10 (5/5) & 0.2215 & 0.1856 & 0.2121 [0.1856, 0.2450] & 3 \\
+ & S-Labs & 3 & 2 (0/2) & 0.4831 & 0.4927 & 0.5314 [0.4897, 0.6670] & 17 \\
+ & neuralchemy & 1 & 5 (5/0) & 0.3239 & 0.3064 & 0.3072 [0.3002, 0.3263] & 11 \\
+\midrule
+TF-IDF char & SafeGuard test & 69 & 114 (54/60) & 0.9934 & 0.9918 & 0.9933 [0.9918, 0.9951] & 7 \\
+ & deepset & 10 & 10 (5/5) & 0.1667 & 0.1667 & 0.1798 [0.1730, 0.1980] & 0 \\
+ & S-Labs & 3 & 2 (0/2) & 0.5738 & 0.5934 & 0.6044 [0.5857, 0.6496] & 7 \\
+ & neuralchemy & 1 & 5 (5/0) & 0.3169 & 0.3334 & 0.2856 [0.2746, 0.3018] & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}

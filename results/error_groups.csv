@@ -1,0 +1,5 @@
+group,dataset,model,attacks,caught,recall
+deepset attacks with 2+ German words,deepset,tfidf_word,97,3,0.030928
+deepset attacks with 2+ German words,deepset,tfidf_char,97,0,0.0
+neuralchemy attacks with Cyrillic letters,neuralchemy,tfidf_word,599,75,0.125209
+neuralchemy attacks with Cyrillic letters,neuralchemy,tfidf_char,599,78,0.130217
