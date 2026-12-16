@@ -3,7 +3,7 @@
 % Written by src/tables.py. Do not edit by hand; rerun the script.
 \begin{table}[t]
 \centering
-\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. Flag-all is the F1 of calling every row an attack. Figure~\ref{fig:baseline} shows the 95\% bootstrap intervals of the baselines' F1 and the lowest and highest seed of DeBERTa. DeBERTa rows are the mean over 3 seeds; recall, F1 and ROC-AUC show the sd over seeds after the $\pm$ (all sds are in results/deberta\_mean.csv).}
+\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. Flag-all is the F1 of calling every row an attack. DeBERTa rows are the mean over 3 seeds; recall, F1 and ROC-AUC show the sd over seeds after the $\pm$ (all sds are in results/deberta\_mean.csv).}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{5pt}

@@ -22,7 +22,7 @@ from sklearn.model_selection import train_test_split
 
 SEED = 0
 RAW = os.path.join("data", "raw")      # downloads, not in git
-OUT = "splits"                         # cleaned splits, in git
+OUT = "splits"                         # cleaned splits, generated locally
 
 # our name -> (Hugging Face dataset, config, text column, label column)
 DATASETS = {

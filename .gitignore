@@ -6,3 +6,6 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .DS_Store
+splits/*.parquet
+results/examples.csv
+results/overlap_pairs.csv

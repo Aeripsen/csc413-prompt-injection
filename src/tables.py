@@ -55,8 +55,7 @@ def main_table():
         r"\caption{Test results. The model is trained on SafeGuard train only. Both thresholds are fixed on SafeGuard "
         r"validation: P, R, F1 and FPR use the threshold with the best validation F1; the last two columns use the "
         r"threshold that flags 1\% of validation benign rows, with the FPR it really gives on each test set. "
-        r"Flag-all is the F1 of calling every row an attack. Figure~\ref{fig:baseline} shows the 95\% bootstrap "
-        r"intervals of the baselines' F1 and the lowest and highest seed of DeBERTa. "
+        r"Flag-all is the F1 of calling every row an attack. "
         r"DeBERTa rows are the mean over 3 seeds; recall, F1 and ROC-AUC show the sd over seeds after the $\pm$ "
         r"(all sds are in results/deberta\_mean.csv).}",
         r"\label{tab:main}",
